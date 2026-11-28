@@ -88,7 +88,7 @@ jobs:
           plugins { id("com.android.application"); id("org.jetbrains.kotlin.android") }
           android {
             namespace = "com.example.ytdl"; compileSdk = 34
-            defaultConfig { applicationId = "com.abh.browser"; minSdk = 29; targetSdk = 34; versionCode = (project.findProperty("vCode") as String?)?.toIntOrNull() ?: 1; versionName = "3.9"; ndk { abiFilters += listOf("arm64-v8a") } }
+            defaultConfig { applicationId = "com.abh.browser"; minSdk = 29; targetSdk = 34; versionCode = (project.findProperty("vCode") as String?)?.toIntOrNull() ?: 1; versionName = "4.0"; ndk { abiFilters += listOf("arm64-v8a") } }
             signingConfigs { create("abh") { storeFile = rootProject.file("abh.keystore"); storePassword = "abhbrowser"; keyAlias = "abh"; keyPassword = "abhbrowser" } }
             buildTypes { getByName("debug") { signingConfig = signingConfigs.getByName("abh") } }
             compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
@@ -239,7 +239,7 @@ jobs:
                 <LinearLayout android:id="@+id/rowMaxDl" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="18dp" android:clickable="true" android:focusable="true" android:background="?android:attr/selectableItemBackground"><TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Simultaneous downloads" android:textSize="17sp"/><TextView android:id="@+id/maxDlVal" android:tag="sec" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="3" android:textSize="13sp"/></LinearLayout>
                 <LinearLayout android:id="@+id/rowBattery" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="18dp" android:clickable="true" android:focusable="true" android:background="?android:attr/selectableItemBackground"><TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Keep downloading in background" android:textSize="17sp"/><TextView android:id="@+id/batteryVal" android:tag="sec" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="" android:textSize="13sp"/></LinearLayout>
                 <LinearLayout android:id="@+id/rowUpdate" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="18dp" android:clickable="true" android:focusable="true" android:background="?android:attr/selectableItemBackground"><TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Update downloader engine" android:textSize="17sp"/><TextView android:id="@+id/v2" android:tag="sec" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="Run this if downloads fail" android:textSize="13sp"/></LinearLayout>
-                <LinearLayout android:id="@+id/rowAbout" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="18dp" android:clickable="true" android:focusable="true" android:background="?android:attr/selectableItemBackground"><TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="abh browser" android:textSize="17sp"/><TextView android:id="@+id/v3" android:tag="sec" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="Version 3.9 (tap for page info)" android:textSize="13sp"/></LinearLayout>
+                <LinearLayout android:id="@+id/rowAbout" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="18dp" android:clickable="true" android:focusable="true" android:background="?android:attr/selectableItemBackground"><TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="abh browser" android:textSize="17sp"/><TextView android:id="@+id/v3" android:tag="sec" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="Version 4.0 (tap for page info)" android:textSize="13sp"/></LinearLayout>
               </LinearLayout></ScrollView>
             </LinearLayout>
             <LinearLayout android:id="@+id/tabsPage" android:tag="bg" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:clickable="true" android:visibility="gone">
@@ -353,7 +353,7 @@ jobs:
           class DlItem(var title: String, @Volatile var state: Int, @Volatile var progress: Int, var uri: String?, var mime: String?, @Volatile var msg: String) {
            var name = ""; var id = nextDlId(); var kind = 0; var link = ""; var page = ""; var audio = false; var fmt = ""; var ua: String? = null
            @Volatile var total = 0L; @Volatile var done = 0L; @Volatile var sizeLabel = ""; @Volatile var stop = 0; @Volatile var gen = 0
-           var vid = ""; var qkey = ""; var qtag = ""; var profile = ""; var folder = ""; var prefix = ""; var customName = false; var expectAudio = false
+           var vid = ""; var qkey = ""; var qtag = ""; var profile = ""; var folder = ""; var prefix = ""; var dup = false; var customName = false; var expectAudio = false
           }
           private val dlIdSeq = AtomicLong(System.currentTimeMillis() * 1000L)
           fun nextDlId(): String = dlIdSeq.incrementAndGet().toString()
@@ -862,15 +862,15 @@ jobs:
 
            private fun enqueueAudioList(audios: List<FoundLink>, folderPath: String, pageUrl: String, ua: String?, profile: String, animate: Boolean) {
             if (audios.isEmpty()) return; val cleanFolder = sanitizeFolder(folderPath); val usedNames = HashSet<String>()
-            for (existing in items) if (existing.folder == cleanFolder && existing.title.isNotEmpty()) usedNames.add(existing.title.lowercase(Locale.US))
+            
             val toRun = mutableListOf<DlItem>()
             for (a in audios) {
              val ext = urlExt(a.url).let { if (it in AUDIO_EXTS) ".$it" else ".mp3" }; var cleanTitle = sanitizeName(a.name).ifEmpty { "Track" }
              if (!usedNames.add(cleanTitle.lowercase(Locale.US))) { val fromUrl = guessNameFromUrl(a.url); if (!isJunkTitle(fromUrl) && usedNames.add(fromUrl.lowercase(Locale.US))) cleanTitle = fromUrl else { var n = 2; while (!usedNames.add("$cleanTitle ($n)".lowercase(Locale.US))) n++; cleanTitle = "$cleanTitle ($n)" } }
-             val d = DlItem(cleanTitle, 0, 0, null, null, ""); d.kind = 1; d.link = a.url; d.page = pageUrl; d.profile = profile; d.ua = ua; d.name = cleanTitle + ext; d.folder = cleanFolder; d.customName = true; d.expectAudio = true; items.add(0, d); toRun.add(d)
+             val d = DlItem(cleanTitle, 0, 0, null, null, ""); d.kind = 1; d.link = a.url; d.page = pageUrl; d.profile = profile; d.ua = ua; d.name = cleanTitle + ext; d.folder = cleanFolder; d.customName = true; d.expectAudio = true; toRun.add(d)
             }
-            dlTab = 0; if (animate) { flyToDownload(); toast("Added ${audios.size} songs to Downloads") }; scheduleSaveItems(); if (dlPage.visibility == View.VISIBLE) refreshDl(); tickService()
-            for (d in toRun) { d.stop = 0; d.state = 0; d.gen++; val g = d.gen; directExec.execute { runDirect(d, g) } }
+            val startAll: (List<DlItem>) -> Unit = { ok -> if (ok.isNotEmpty()) { items.addAll(0, ok); dlTab = 0; if (animate) { flyToDownload(); toast("Added " + ok.size + " songs to Downloads") }; scheduleSaveItems(); if (dlPage.visibility == View.VISIBLE) refreshDl(); tickService(); for (d in ok) { d.stop = 0; d.state = 0; d.gen++; val g = d.gen; directExec.execute { runDirect(d, g) } } } }
+            if (animate) askDupThen(toRun, startAll) else startAll(toRun)
            }
 
            // ---------- Built-in File Manager + GitHub Web & API upload ----------
@@ -1200,7 +1200,7 @@ jobs:
            private fun qStatus(vid: String, key: String): Int { for (d in items) if (d.kind == 0 && d.vid == vid && d.qkey == key) { if (d.state == 2) { if (fileExists(d)) return 2 } else if (d.state != 3) return 1 }; return 0 }
            private fun askDownload() { val t = tabs[cur]; val page = if (t.home) null else t.web.url; if (page == null) { toast("Open a video page first"); return }; if (!ready) { toast("Downloader is starting, try again in a moment"); return }; if (isYt(page) && ytListId(page).isNotEmpty()) { if (ytId(page).isEmpty()) longPressPlaylist(page) else askVideoOrPlaylist(page); return }; if (isYt(page) && ytId(page).isEmpty()) { toast("Open a video first, then tap download"); return }; longPressVideo(page, t.web.title ?: "Video") }
            private fun standardQualities(): List<Q> { val list = mutableListOf<Q>(); list.add(Q("Original quality (best)", "bv*+ba/b", false, 0L, "best", "")); for (h in listOf(2160, 1440, 1080, 720, 480, 360, 240, 144)) list.add(Q("${h}p (or the closest lower)", "bv*[height<=$h]+ba/b[height<=$h]", false, 0L, "h$h", "auto")); list.add(Q("Audio only (MP3)", "", true, 0L, "mp3", "audio")); return list }
-           private fun showQualities(link: String, page: String, title: String, qs: List<Q>) { val vid = vidOf(link); val labels = qs.map { when (qStatus(vid, it.key)) { 2 -> "\u2714\u2714 ${it.label}  (downloaded)"; 1 -> "${it.label}  (downloading...)"; else -> it.label } }.toTypedArray(); dlg().setTitle("Choose quality").setItems(labels) { _, i -> val q = qs[i]; when (qStatus(vid, q.key)) { 2 -> toast("Already downloaded in this quality"); 1 -> toast("This quality is already downloading"); else -> enqueue(link, page, title, q) } }.show() }
+           private fun showQualities(link: String, page: String, title: String, qs: List<Q>) { val vid = vidOf(link); val labels = qs.map { when (qStatus(vid, it.key)) { 2 -> "\u2714\u2714 ${it.label}  (downloaded)"; 1 -> "${it.label}  (downloading...)"; else -> it.label } }.toTypedArray(); dlg().setTitle("Choose quality").setItems(labels) { _, i -> val q = qs[i]; when (qStatus(vid, q.key)) { 2 -> confirmAgain(title) { enqueue(link, page, title, q) }; 1 -> toast("This quality is already downloading"); else -> enqueue(link, page, title, q) } }.show() }
            private fun longPressVideo(url: String, title: String = "Video") { if (!ready) { toast("Downloader is starting, try again in a moment"); return }; val link = normalUrl(url); val ck = cookieText(link, tabs.getOrNull(cur)?.profile ?: ""); val wait = dlg().setTitle("Please wait").setMessage("Checking this video's qualities...").setCancelable(true).setOnCancelListener { try { YoutubeDL.getInstance().destroyProcessById(qPid) } catch (e: Exception) { } }.show(); Thread { var err = ""; val res: List<Q> = try { fetchQualities(link, ck) } catch (e: Exception) { err = e.message ?: ""; emptyList() }; runOnUiThread { if (!wait.isShowing) return@runOnUiThread; wait.dismiss(); if (res.isNotEmpty()) showQualities(link, url, title, res) else dlg().setTitle("Could not read qualities").setMessage(if (err.isEmpty()) "The downloader could not read this video's quality list." else err.take(500)).setPositiveButton("Standard list") { _, _ -> showQualities(link, url, title, standardQualities()) }.setNegativeButton("Cancel", null).show() } }.start() }
 
            private fun ytListId(link: String): String { if (!isYt(link)) return ""; return try { Uri.parse(link).getQueryParameter("list") ?: "" } catch (e: Exception) { "" } }
@@ -1249,13 +1249,12 @@ jobs:
            private fun enqueuePlaylist(title: String, vids: List<FoundLink>, q: Q, page: String, profile: String) {
             val folder = sanitizeFolder(title); val toRun = mutableListOf<DlItem>(); var skipped = 0
             for ((idx, v) in vids.withIndex()) {
-             val vid = vidOf(v.url); if (qStatus(vid, q.key) != 0) { skipped++; continue }
-             val d = DlItem(v.name, 0, 0, null, null, ""); d.kind = 0; d.link = v.url; d.page = page; d.audio = q.audio; d.fmt = q.fmt; d.vid = vid; d.qkey = q.key; d.qtag = q.tag; d.profile = profile; d.folder = folder; d.prefix = String.format(Locale.US, "%0" + maxOf(2, vids.size.toString().length) + "d - ", idx + 1)
+             val vid = vidOf(v.url); val qs0 = qStatus(vid, q.key); if (qs0 == 1) { skipped++; continue }
+             val d = DlItem(v.name, 0, 0, null, null, ""); d.kind = 0; d.link = v.url; d.page = page; d.audio = q.audio; d.fmt = q.fmt; d.vid = vid; d.qkey = q.key; d.qtag = q.tag; d.profile = profile; d.folder = folder; d.dup = (qs0 == 2)
              toRun.add(d)
             }
             if (toRun.isEmpty()) { toast("All videos are already downloaded or downloading"); return }
-            items.addAll(0, toRun); dlTab = 0; flyToDownload(); toast("Added ${toRun.size} videos to Downloads" + (if (skipped > 0) " ($skipped skipped)" else "")); scheduleSaveItems()
-            for (d in toRun) startRun(d)
+            askDupThen(toRun) { ok -> if (ok.isNotEmpty()) { items.addAll(0, ok); dlTab = 0; flyToDownload(); toast("Added " + ok.size + " videos to Downloads" + (if (skipped > 0) " (" + skipped + " skipped)" else "")); scheduleSaveItems(); for (d in ok) startRun(d) } }
            }
            private fun fetchQualities(link: String, cookies: String?): List<Q> {
             val cf = File(cacheDir, "cookies_q.txt"); val pid = "q" + System.nanoTime(); qPid = pid; val finished = AtomicBoolean(false)
@@ -1310,13 +1309,61 @@ jobs:
            private fun saveFile(d: DlItem, f: File) {
             synchronized(saveLock) {
              val mime = MimeTypeMap.getSingleton().getMimeTypeFromExtension(f.extension.lowercase()) ?: "application/octet-stream"
-             val cleanFolder = sanitizeFolder(d.folder); var uri: Uri? = null; val tree = prefs.getString("folder", "") ?: ""
-             if (tree.isNotEmpty()) try { val t = Uri.parse(tree); val parent = if (cleanFolder.isEmpty()) DocumentsContract.buildDocumentUriUsingTree(t, DocumentsContract.getTreeDocumentId(t)) else ensureSafDir(t, cleanFolder); if (parent != null) { deleteExistingSaf(f.name, t, DocumentsContract.getDocumentId(parent)); uri = DocumentsContract.createDocument(contentResolver, parent, mime, f.name) } } catch (e: Exception) { uri = null }
-             if (uri == null) { val rel = if (cleanFolder.isEmpty()) Environment.DIRECTORY_DOWNLOADS else Environment.DIRECTORY_DOWNLOADS + "/" + cleanFolder; deleteExistingMedia(f.name, rel); uri = contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, ContentValues().apply { put(MediaStore.MediaColumns.DISPLAY_NAME, f.name); put(MediaStore.MediaColumns.MIME_TYPE, mime); put(MediaStore.MediaColumns.RELATIVE_PATH, rel) }) }
-             val u = uri ?: throw Exception("Could not create file in the download folder"); contentResolver.openOutputStream(u)?.use { out -> f.inputStream().use { it.copyTo(out) } }; d.uri = u.toString(); d.mime = mime; d.name = f.name
+             val cleanFolder = sanitizeFolder(d.folder); var uri: Uri? = null; val tree = prefs.getString("folder", "") ?: ""; val outName = uniqueSavedName(f.name, cleanFolder)
+             if (tree.isNotEmpty()) try { val t = Uri.parse(tree); val parent = if (cleanFolder.isEmpty()) DocumentsContract.buildDocumentUriUsingTree(t, DocumentsContract.getTreeDocumentId(t)) else ensureSafDir(t, cleanFolder); if (parent != null) { uri = DocumentsContract.createDocument(contentResolver, parent, mime, outName) } } catch (e: Exception) { uri = null }
+             if (uri == null) { val rel = if (cleanFolder.isEmpty()) Environment.DIRECTORY_DOWNLOADS else Environment.DIRECTORY_DOWNLOADS + "/" + cleanFolder; uri = contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, ContentValues().apply { put(MediaStore.MediaColumns.DISPLAY_NAME, outName); put(MediaStore.MediaColumns.MIME_TYPE, mime); put(MediaStore.MediaColumns.RELATIVE_PATH, rel) }) }
+             val u = uri ?: throw Exception("Could not create file in the download folder"); contentResolver.openOutputStream(u)?.use { out -> f.inputStream().use { it.copyTo(out) } }; d.uri = u.toString(); d.mime = mime; d.name = outName
             }
            }
 
+           private fun savedExists(name: String, folder: String): Boolean {
+            val cleanFolder = sanitizeFolder(folder); val tree = prefs.getString("folder", "") ?: ""
+            try {
+             if (tree.isNotEmpty()) {
+              val t = Uri.parse(tree); var curId = DocumentsContract.getTreeDocumentId(t)
+              for (seg in cleanFolder.split("/").filter { it.isNotEmpty() }) {
+               var found: String? = null
+               contentResolver.query(DocumentsContract.buildChildDocumentsUriUsingTree(t, curId), arrayOf(DocumentsContract.Document.COLUMN_DOCUMENT_ID, DocumentsContract.Document.COLUMN_DISPLAY_NAME, DocumentsContract.Document.COLUMN_MIME_TYPE), null, null, null)?.use { c -> while (c.moveToNext()) if (c.getString(1) == seg && c.getString(2) == DocumentsContract.Document.MIME_TYPE_DIR) { found = c.getString(0); break } }
+               val f2 = found ?: return false; curId = f2
+              }
+              var ex = false
+              contentResolver.query(DocumentsContract.buildChildDocumentsUriUsingTree(t, curId), arrayOf(DocumentsContract.Document.COLUMN_DISPLAY_NAME), null, null, null)?.use { c -> while (c.moveToNext()) if (c.getString(0) == name) { ex = true; break } }
+              return ex
+             }
+             val rel = if (cleanFolder.isEmpty()) Environment.DIRECTORY_DOWNLOADS else Environment.DIRECTORY_DOWNLOADS + "/" + cleanFolder
+             var ex2 = false
+             contentResolver.query(MediaStore.Downloads.EXTERNAL_CONTENT_URI, arrayOf(MediaStore.MediaColumns._ID), MediaStore.MediaColumns.DISPLAY_NAME + "=? AND " + MediaStore.MediaColumns.RELATIVE_PATH + "=?", arrayOf(name, "$rel/"), null)?.use { c -> ex2 = c.moveToFirst() }
+             return ex2
+            } catch (e: Exception) { return false }
+           }
+           private fun uniqueSavedName(name: String, folder: String): String {
+            if (!savedExists(name, folder)) return name
+            val base = name.substringBeforeLast('.', name); val ext = if (name.contains('.')) "." + name.substringAfterLast('.') else ""
+            var n = 1; while (n < 500) { val cand = base + " (" + n + ")" + ext; if (!savedExists(cand, folder)) return cand; n++ }
+            return name
+           }
+           private fun baseKey(x: String) = x.replace(Regex("\\s*\\[[^\\]]*\\]\\s*\\z"), "").trim().lowercase(Locale.US)
+           private fun confirmAgain(name: String, yes: () -> Unit) { dlg().setTitle("Download file again?").setMessage("Do you want to download " + name + " again?").setPositiveButton("Download again") { _, _ -> yes() }.setNegativeButton("Cancel", null).show() }
+           private fun askDupThen(cands: List<DlItem>, go: (List<DlItem>) -> Unit) {
+            if (cands.isEmpty()) return
+            val snapshot = items.toList()
+            Thread {
+             val seen = HashSet<String>(); val dups = HashSet<DlItem>()
+             for (d in cands) {
+              var isDup = d.dup
+              if (d.kind == 1) { if (savedExists(d.name, d.folder)) isDup = true }
+              else { val b = baseKey(d.title); if (snapshot.any { it !== d && it.kind == 0 && it.state == 2 && it.folder == d.folder && baseKey(it.title) == b }) isDup = true }
+              val k = (if (d.kind == 1) d.name.lowercase(Locale.US) else baseKey(d.title)) + "|" + d.folder.lowercase(Locale.US)
+              if (!seen.add(k)) isDup = true
+              if (isDup) dups.add(d)
+             }
+             runOnUiThread {
+              if (dups.isEmpty()) { go(cands); return@runOnUiThread }
+              val msg = if (cands.size == 1) "Do you want to download " + cands[0].name.ifEmpty { cands[0].title } + " again?" else "" + dups.size + " of " + cands.size + " files already exist or have the same name. Download them again? They will be saved as name (1)."
+              dlg().setTitle("Download file again?").setMessage(msg).setCancelable(false).setPositiveButton("Download again") { _, _ -> go(cands) }.setNegativeButton("Cancel") { _, _ -> go(cands.filter { it !in dups }) }.show()
+             }
+            }.start()
+           }
            private fun deleteExistingSaf(name: String, tree: Uri, parentDocId: String) { try { val ids = mutableListOf<String>(); contentResolver.query(DocumentsContract.buildChildDocumentsUriUsingTree(tree, parentDocId), arrayOf(DocumentsContract.Document.COLUMN_DOCUMENT_ID, DocumentsContract.Document.COLUMN_DISPLAY_NAME), null, null, null)?.use { c -> while (c.moveToNext()) if (c.getString(1) == name) ids.add(c.getString(0)) }; for (id in ids) DocumentsContract.deleteDocument(contentResolver, DocumentsContract.buildDocumentUriUsingTree(tree, id)) } catch (e: Exception) { } }
            private fun deleteExistingMedia(name: String, relPath: String) { try { val base = MediaStore.Downloads.EXTERNAL_CONTENT_URI; val rows = mutableListOf<Long>(); contentResolver.query(base, arrayOf(MediaStore.MediaColumns._ID), MediaStore.MediaColumns.DISPLAY_NAME + "=? AND " + MediaStore.MediaColumns.RELATIVE_PATH + "=?", arrayOf(name, "$relPath/"), null)?.use { c -> while (c.moveToNext()) rows.add(c.getLong(0)) }; for (id in rows) contentResolver.delete(ContentUris.withAppendedId(base, id), null, null) } catch (e: Exception) { } }
 
@@ -1344,7 +1391,7 @@ jobs:
             val cleanTitle = sanitizeName(titleHint); val rawName = URLUtil.guessFileName(url, null, if (expectAudio) "audio/mpeg" else null); val ext = urlExt(url).let { if (it in AUDIO_EXTS) ".$it" else if (expectAudio) ".mp3" else "" }; val useCustom = !isJunkTitle(cleanTitle)
             val finalName = if (useCustom) cleanTitle + ext.ifEmpty { "." + rawName.substringAfterLast('.', "mp3") } else rawName
             val d = DlItem(if (useCustom) cleanTitle else rawName.substringBeforeLast("."), 0, 0, null, null, ""); d.kind = 1; d.link = url; d.page = page; d.profile = profile; d.ua = uaHint ?: currentWebUa(); d.name = finalName; d.folder = sanitizeFolder(folderPath); d.customName = useCustom; d.expectAudio = expectAudio
-            items.add(0, d); dlTab = 0; flyToDownload(); toast("Downloading $finalName"); startRun(d)
+            askDupThen(listOf(d)) { ok -> if (ok.isNotEmpty()) { items.add(0, d); dlTab = 0; flyToDownload(); toast("Downloading " + d.name); startRun(d) } }
            }
 
            private fun startDirect(url: String, ua: String?, cd: String?, mimeHint: String?, page: String, profile: String) {
@@ -1352,7 +1399,7 @@ jobs:
             val isAudio = isAudioUrl(url) || (mimeHint?.lowercase()?.startsWith("audio/") == true) || urlExt(guessed) in AUDIO_EXTS; val useCustom = isAudio && !isJunkTitle(cleanHint)
             val ext = urlExt(url).let { if (it in AUDIO_EXTS) ".$it" else "." + guessed.substringAfterLast('.', "mp3") }; val finalName = if (useCustom) cleanHint + ext else guessed
             val d = DlItem(if (useCustom) cleanHint else guessed.substringBeforeLast("."), 0, 0, null, null, ""); d.kind = 1; d.link = url; d.page = page; d.profile = profile; d.ua = ua ?: currentWebUa(); d.name = finalName; d.customName = useCustom; d.expectAudio = isAudio
-            items.add(0, d); dlTab = 0; flyToDownload(); toast("Downloading $finalName"); startRun(d)
+            askDupThen(listOf(d)) { ok -> if (ok.isNotEmpty()) { items.add(0, d); dlTab = 0; flyToDownload(); toast("Downloading " + d.name); startRun(d) } }
            }
 
            private fun openFollow(start: String, ua: String?, offset: Long, profile: String, referer: String = ""): HttpURLConnection {
