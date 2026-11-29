@@ -88,7 +88,7 @@ jobs:
           plugins { id("com.android.application"); id("org.jetbrains.kotlin.android") }
           android {
             namespace = "com.example.ytdl"; compileSdk = 34
-            defaultConfig { applicationId = "com.abh.browser"; minSdk = 29; targetSdk = 34; versionCode = (project.findProperty("vCode") as String?)?.toIntOrNull() ?: 1; versionName = "4.3"; ndk { abiFilters += listOf("arm64-v8a") } }
+            defaultConfig { applicationId = "com.abh.browser"; minSdk = 29; targetSdk = 34; versionCode = (project.findProperty("vCode") as String?)?.toIntOrNull() ?: 1; versionName = "4.4"; ndk { abiFilters += listOf("arm64-v8a") } }
             signingConfigs { create("abh") { storeFile = rootProject.file("abh.keystore"); storePassword = "abhbrowser"; keyAlias = "abh"; keyPassword = "abhbrowser" } }
             buildTypes { getByName("debug") { signingConfig = signingConfigs.getByName("abh") } }
             compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
@@ -239,7 +239,7 @@ jobs:
                 <LinearLayout android:id="@+id/rowMaxDl" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="18dp" android:clickable="true" android:focusable="true" android:background="?android:attr/selectableItemBackground"><TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Simultaneous downloads" android:textSize="17sp"/><TextView android:id="@+id/maxDlVal" android:tag="sec" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="3" android:textSize="13sp"/></LinearLayout>
                 <LinearLayout android:id="@+id/rowBattery" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="18dp" android:clickable="true" android:focusable="true" android:background="?android:attr/selectableItemBackground"><TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Keep downloading in background" android:textSize="17sp"/><TextView android:id="@+id/batteryVal" android:tag="sec" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="" android:textSize="13sp"/></LinearLayout>
                 <LinearLayout android:id="@+id/rowUpdate" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="18dp" android:clickable="true" android:focusable="true" android:background="?android:attr/selectableItemBackground"><TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Update downloader engine" android:textSize="17sp"/><TextView android:id="@+id/v2" android:tag="sec" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="Run this if downloads fail" android:textSize="13sp"/></LinearLayout>
-                <LinearLayout android:id="@+id/rowAbout" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="18dp" android:clickable="true" android:focusable="true" android:background="?android:attr/selectableItemBackground"><TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="abh browser" android:textSize="17sp"/><TextView android:id="@+id/v3" android:tag="sec" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="Version 4.3 (tap for page info)" android:textSize="13sp"/></LinearLayout>
+                <LinearLayout android:id="@+id/rowAbout" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="18dp" android:clickable="true" android:focusable="true" android:background="?android:attr/selectableItemBackground"><TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="abh browser" android:textSize="17sp"/><TextView android:id="@+id/v3" android:tag="sec" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="Version 4.4 (tap for page info)" android:textSize="13sp"/></LinearLayout>
               </LinearLayout></ScrollView>
             </LinearLayout>
             <LinearLayout android:id="@+id/tabsPage" android:tag="bg" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:clickable="true" android:visibility="gone">
@@ -345,7 +345,7 @@ jobs:
           const val MOBILE_UA = "Mozilla/5.0 (Linux; Android 13; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36"
           const val DESK_JS = """(function(){if(navigator.userAgent.indexOf('X11; Linux x86_64')<0)return;function fix(){var h=document.head||document.documentElement;if(!h)return;var ms=document.querySelectorAll('meta[name=viewport]');if(ms.length===1&&ms[0].__abh&&ms[0].getAttribute('content')==='width=1024')return;for(var i=0;i<ms.length;i++){ms[i].parentNode.removeChild(ms[i]);}var m=document.createElement('meta');m.setAttribute('name','viewport');m.setAttribute('content','width=1024');m.__abh=1;h.appendChild(m);try{ABH.onViewportFixed();}catch(e){}}fix();new MutationObserver(fix).observe(document,{childList:true,subtree:true,attributes:true,attributeFilter:['content','name']});})();"""
           const val CLAMP_JS = """(function(){if(window.__abhClamp)return;window.__abhClamp=1;function c(){var e=document.scrollingElement||document.documentElement;var mx=Math.max(0,e.scrollWidth-window.innerWidth),my=Math.max(0,e.scrollHeight-window.innerHeight);var x=window.scrollX,y=window.scrollY;if(x>mx+1||y>my+1)window.scrollTo(Math.min(x,mx),Math.min(y,my));}window.addEventListener('scroll',c,{passive:true,capture:true});document.addEventListener('scroll',c,{passive:true,capture:true});})();"""
-          const val MEDIA_JS = """(function(){if(window.__abhMedia)return;window.__abhMedia=1;function big(im){try{var r=im.getBoundingClientRect();return r.width>=110&&r.height>=60;}catch(e){return false;}}function hasVid(){return !!document.querySelector('video,meta[property="og:video"],meta[property="og:video:url"],meta[name="twitter:player"],meta[property="og:type"][content*="video"]');}document.addEventListener('touchstart',function(e){var t=e.target;if(!t||!t.closest)return;var kind=0,href='';try{var a=t.closest('a[href]');if(a&&!a.closest('nav,header,footer')){var im=a.querySelector('img'),vd=a.querySelector('video'),h=a.href||'',tx=(a.innerText||a.textContent||'');var vlike=/(video|watch|view|embed|movie|clip|play|\/v\/|\/vid)/i.test(h)||/\b\d{1,2}:\d{2}(:\d{2})?\b/.test(tx);if(vd||(im&&big(im)&&vlike)){kind=2;href=h;}}if(!kind){var pl=t.closest('video,[class*="player" i],[id*="player" i],.video-js,.jwplayer,.plyr');if(pl&&(pl.tagName==='VIDEO'||pl.querySelector('video')||hasVid())&&!a){kind=1;}}if(!kind&&!a&&t.closest('h1,h2,[class*="title" i],[id*="title" i]')&&hasVid()){kind=3;}}catch(x){}try{ABH.setMediaHit(kind,href);}catch(x){}},true);})();"""
+          const val MEDIA_JS = """(function(){if(window.__abhMedia)return;window.__abhMedia=1;function big(im){try{var r=im.getBoundingClientRect();return r.width>=110&&r.height>=60;}catch(e){return false;}}function hasVid(){return !!document.querySelector('video,meta[property="og:video"],meta[property="og:video:url"],meta[name="twitter:player"],meta[property="og:type"][content*="video"]');}document.addEventListener('touchstart',function(e){var t=e.target;if(!t||!t.closest)return;var kind=0,href='';try{var a=t.closest('a[href]');if(a&&!a.closest('nav,header,footer')){var im=a.querySelector('img'),vd=a.querySelector('video'),h=a.href||'',tx=(a.innerText||a.textContent||'');var vlike=/(video|watch|view|embed|movie|clip|play|\/v\/|\/vid)/i.test(h)||/\b\d{1,2}:\d{2}(:\d{2})?\b/.test(tx);var pa=a.parentElement,pim=pa?pa.querySelector('img'):null;if(vd||(im&&big(im)&&vlike)||(!im&&vlike&&pim&&big(pim))){kind=2;href=h;}}if(!kind){var pl=t.closest('video,[class*="player" i],[id*="player" i],.video-js,.jwplayer,.plyr');if(pl&&(pl.tagName==='VIDEO'||pl.querySelector('video')||hasVid())&&!a){kind=1;}}if(!kind&&!a&&t.closest('h1,h2,[class*="title" i],[id*="title" i]')&&hasVid()){kind=3;}}catch(x){}try{ABH.setMediaHit(kind,href);}catch(x){}},true);})();"""
           const val SNIFF_JS = """(function(){var out=[],seen={};function add(u,l){if(!u)return;try{u=new URL(u,location.href).href;}catch(e){return;}if(u.indexOf('http')!==0)return;if(seen[u])return;seen[u]=1;out.push({u:u,l:l||''});}var vs=document.querySelectorAll('video');for(var i=0;i<vs.length;i++){add(vs[i].currentSrc,'player');add(vs[i].getAttribute('src'),'player');var ss=vs[i].querySelectorAll('source');for(var j=0;j<ss.length;j++)add(ss[j].getAttribute('src'),ss[j].getAttribute('label')||ss[j].getAttribute('title')||'');}var re=/https?:\\?\/\\?\/[^'"\s<>\\]+?\.(?:mp4|m3u8|webm|mpd)(?:\?[^'"\s<>\\]*)?/gi;var tx=document.documentElement.innerHTML,m,n=0;while((m=re.exec(tx))!==null&&n<80){add(m[0].replace(/\\\//g,'/'),'');n++;}return JSON.stringify(out);})();"""
           const val TITLE_JS = """(function(){if(window.__abhTitleHooked)return;window.__abhTitleHooked=1;document.addEventListener('touchstart',function(e){var t=e.target,h=false;try{h=!!(t&&t.closest&&t.closest('h1,h2,[class*="title" i],[id="title"]'));}catch(x){}try{ABH.setTitleHit(h);}catch(x){}},true);})();"""
           const val REQ_PERM = 76; const val REQ_FILE = 77; const val REQ_TREE = 78; const val REQ_GH_TREE = 79; const val REQ_ALL_FILES = 80; const val REQ_WEB_TREE = 81
@@ -618,6 +618,7 @@ jobs:
              else if (vid.isNotEmpty()) { longPressVideo("https://www.youtube.com/watch?v=" + vid); true }
             else if (exs.isEmpty() && titleHit && System.currentTimeMillis() - titleHitTime < 4000 && isYt(w.url ?: "") && ytId(w.url ?: "").isNotEmpty()) { longPressVideo(w.url ?: "", w.title ?: "Video"); true }
              else if (exs.isEmpty() && (mediaKind == 1 || mediaKind == 3) && System.currentTimeMillis() - mediaTime < 4000 && !isYt(w.url ?: "") && (w.url ?: "").startsWith("http")) { longPressVideo(w.url ?: "", w.title ?: "Video"); true }
+             else if (mediaKind == 2 && System.currentTimeMillis() - mediaTime < 4000 && mediaHref.startsWith("http") && !isYt(mediaHref)) { val mh = mediaHref; val srcU = w.url ?: ""; val uaX = w.settings.userAgentString ?: MOBILE_UA; longPressVideo(mh, "Video", { handleLongPressLink(mh, "", srcU, HashSet<String>(), pf, uaX) }); true }
              else {
               val infoJs = "(function(){var as=document.querySelectorAll('a[href]');var ls=[];for(var i=0;i<as.length;i++){var h=as[i].href;if(h&&h.indexOf('http')===0)ls.push(h.split('#')[0]);}return JSON.stringify({t:window.__abhLastText||'',u:window.__abhLastUrl||'',links:ls});})();"
               val pageUrl = w.url ?: ""; val webUa = w.settings.userAgentString ?: MOBILE_UA; val hitUrl = if (ex != null && (ex.startsWith("http://") || ex.startsWith("https://"))) ex else ""
@@ -1308,24 +1309,54 @@ jobs:
            private fun showQualities(link: String, page: String, title: String, qs: List<Q>) { val vid = vidOf(link); val labels = qs.map { when (qStatus(vid, it.key)) { 2 -> "\u2714\u2714 ${it.label}  (downloaded)"; 1 -> "${it.label}  (downloading...)"; else -> it.label } }.toTypedArray(); dlg().setTitle("Choose quality").setItems(labels) { _, i -> val q = qs[i]; when (qStatus(vid, q.key)) { 2 -> confirmAgain(title) { enqueue(link, page, title, q) }; 1 -> toast("This quality is already downloading"); else -> enqueue(link, page, title, q) } }.show() }
            private fun isMediaUrl(u: String): Boolean { if (!u.startsWith("http")) return false; val e = urlExt(u); return e == "mp4" || e == "m3u8" || e == "webm" || e == "mpd" || e == "mov" || e == "mkv" }
            private fun sniffHeight(u: String): Int { val m = Regex("(\\d{3,4})p").find(u) ?: Regex("[_-](\\d{3,4})[._/]").find(u); return m?.groupValues?.get(1)?.toIntOrNull() ?: 0 }
+           private fun sniffFile(u: String) = u.substringBefore('?').substringAfterLast('/')
            private fun sniffLabel(f: FoundLink): String {
             val e = urlExt(f.url).ifEmpty { "video" }; val h = sniffHeight(f.url); val host = Uri.parse(f.url).host ?: ""
-            val main = if (e == "m3u8" || e == "mpd") "Stream (" + e + ", best quality)" else e.uppercase(Locale.US) + (if (h > 0) " " + h + "p" else "")
-            return main + (if (f.name.isNotEmpty() && f.name != "player") " - " + f.name.take(20) else "") + "\n" + host
+            val main = if (e == "m3u8" || e == "mpd") (if (h > 0) "Stream " + h + "p (" + e + ")" else "Stream - all qualities, best (" + e + ")") else e.uppercase(Locale.US) + (if (h > 0) " " + h + "p" else "")
+            return main + "\n" + host + " / " + sniffFile(f.url).take(32)
            }
            private fun showSniffed(c: List<FoundLink>, page: String, title: String, ua: String?, profile: String) {
             val isPrev = { f: FoundLink -> val l = f.url.lowercase(Locale.US); l.contains("preview") || l.contains("thumb") || l.contains("sprite") || l.contains("trailer") }
-            val sorted = c.filter { !isPrev(it) }.sortedWith(compareBy<FoundLink> { val e = urlExt(it.url); if (e == "mp4" || e == "webm") 0 else if (e == "m3u8" || e == "mpd") 1 else 2 }.thenByDescending { sniffHeight(it.url) }) + c.filter { isPrev(it) }
-            val items2 = sorted.take(15); val labels = items2.map { sniffLabel(it) }.toTypedArray()
+            val seenKeys = HashSet<String>(); val good = c.filter { !isPrev(it) && seenKeys.add(it.url.substringBefore('?')) }
+            val use = if (good.isNotEmpty()) good else c
+            val sorted = use.sortedWith(compareBy<FoundLink> { val e = urlExt(it.url); val h = sniffHeight(it.url); if ((e == "m3u8" || e == "mpd") && h == 0) 0 else if (e == "m3u8" || e == "mpd") 1 else if (e == "mp4" || e == "webm") 2 else 3 }.thenByDescending { sniffHeight(it.url) })
+            val items2 = sorted.take(12); val labels = items2.map { sniffLabel(it) }.toTypedArray()
             dlg().setTitle("Videos found on this page").setItems(labels) { _, i ->
              val f = items2[i]; val e = urlExt(f.url)
              if (e == "m3u8" || e == "mpd") enqueue(f.url, page, title, Q("Original quality (best)", "bv*+ba/b", false, 0L, "best", ""))
              else startDirectNamed(f.url, title, page, profile, "", false, ua)
             }.setNegativeButton("Cancel", null).show()
            }
+           @SuppressLint("SetJavaScriptEnabled")
+           private fun sniffViaWebView(url: String, profile: String, onDone: (List<FoundLink>) -> Unit) {
+            runOnUiThread {
+             try {
+              val wv = WebView(this); applyWeb(wv); wv.settings.mediaPlaybackRequiresUserGesture = true
+              if (profile.isNotEmpty() && multiProfile) try { WebViewCompat.setProfile(wv, profile) } catch (e: Exception) { }
+              val found = java.util.concurrent.ConcurrentLinkedDeque<String>(); val done = AtomicBoolean(false)
+              fun finish() {
+               if (!done.compareAndSet(false, true)) return
+               wv.evaluateJavascript(SNIFF_JS) { raw ->
+                val list = ArrayList<FoundLink>(); val seen = HashSet<String>()
+                try { val js = JSONTokener(raw).nextValue() as? String; if (!js.isNullOrEmpty()) { val arr = JSONArray(js); for (i in 0 until arr.length()) { val o = arr.getJSONObject(i); val u = o.optString("u"); if (seen.add(u)) list.add(FoundLink(u, o.optString("l"))) } } } catch (e: Exception) { }
+                for (u in found) if (seen.add(u)) list.add(FoundLink(u, ""))
+                try { wv.stopLoading(); wv.destroy() } catch (e: Exception) { }
+                onDone(list.filter { isMediaUrl(it.url) })
+               }
+              }
+              wv.webViewClient = object : WebViewClient() {
+               override fun shouldInterceptRequest(view: WebView?, request: WebResourceRequest?): android.webkit.WebResourceResponse? { val u = request?.url?.toString() ?: ""; if (isMediaUrl(u)) found.add(u); return null }
+               override fun onPageFinished(view: WebView?, u: String?) { mainHandler.postDelayed({ finish() }, 3500) }
+              }
+              mainHandler.postDelayed({ finish() }, 15000)
+              wv.loadUrl(url)
+             } catch (e: Exception) { onDone(emptyList()) }
+            }
+           }
            private fun trySniffThen(url: String, title: String, notFound: () -> Unit) {
             val t = tabs.getOrNull(cur); val w = t?.web
-            if (t == null || t.home || w == null || isYt(url) || normUrl(w.url ?: "") != normUrl(url)) { notFound(); return }
+            if (isYt(url)) { notFound(); return }
+             if (t == null || t.home || w == null || normUrl(w.url ?: "") != normUrl(url)) { toast("Looking for the video on that page..."); val pf2 = t?.profile ?: ""; sniffViaWebView(url, pf2) { l -> if (l.isEmpty()) notFound() else showSniffed(l, url, title, currentWebUa(), pf2) }; return }
             w.evaluateJavascript(SNIFF_JS) { raw ->
              val list = ArrayList<FoundLink>(); val seen = HashSet<String>()
              try { val js = JSONTokener(raw).nextValue() as? String; if (!js.isNullOrEmpty()) { val arr = JSONArray(js); for (i in 0 until arr.length()) { val o = arr.getJSONObject(i); val u = o.optString("u"); if (seen.add(u)) list.add(FoundLink(u, o.optString("l"))) } } } catch (e: Exception) { }
