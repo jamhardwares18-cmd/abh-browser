@@ -88,7 +88,7 @@ jobs:
           plugins { id("com.android.application"); id("org.jetbrains.kotlin.android") }
           android {
             namespace = "com.example.ytdl"; compileSdk = 34
-            defaultConfig { applicationId = "com.abh.browser"; minSdk = 29; targetSdk = 34; versionCode = (project.findProperty("vCode") as String?)?.toIntOrNull() ?: 1; versionName = "4.0"; ndk { abiFilters += listOf("arm64-v8a") } }
+            defaultConfig { applicationId = "com.abh.browser"; minSdk = 29; targetSdk = 34; versionCode = (project.findProperty("vCode") as String?)?.toIntOrNull() ?: 1; versionName = "4.1"; ndk { abiFilters += listOf("arm64-v8a") } }
             signingConfigs { create("abh") { storeFile = rootProject.file("abh.keystore"); storePassword = "abhbrowser"; keyAlias = "abh"; keyPassword = "abhbrowser" } }
             buildTypes { getByName("debug") { signingConfig = signingConfigs.getByName("abh") } }
             compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
@@ -239,7 +239,7 @@ jobs:
                 <LinearLayout android:id="@+id/rowMaxDl" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="18dp" android:clickable="true" android:focusable="true" android:background="?android:attr/selectableItemBackground"><TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Simultaneous downloads" android:textSize="17sp"/><TextView android:id="@+id/maxDlVal" android:tag="sec" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="3" android:textSize="13sp"/></LinearLayout>
                 <LinearLayout android:id="@+id/rowBattery" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="18dp" android:clickable="true" android:focusable="true" android:background="?android:attr/selectableItemBackground"><TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Keep downloading in background" android:textSize="17sp"/><TextView android:id="@+id/batteryVal" android:tag="sec" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="" android:textSize="13sp"/></LinearLayout>
                 <LinearLayout android:id="@+id/rowUpdate" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="18dp" android:clickable="true" android:focusable="true" android:background="?android:attr/selectableItemBackground"><TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Update downloader engine" android:textSize="17sp"/><TextView android:id="@+id/v2" android:tag="sec" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="Run this if downloads fail" android:textSize="13sp"/></LinearLayout>
-                <LinearLayout android:id="@+id/rowAbout" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="18dp" android:clickable="true" android:focusable="true" android:background="?android:attr/selectableItemBackground"><TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="abh browser" android:textSize="17sp"/><TextView android:id="@+id/v3" android:tag="sec" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="Version 4.0 (tap for page info)" android:textSize="13sp"/></LinearLayout>
+                <LinearLayout android:id="@+id/rowAbout" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="18dp" android:clickable="true" android:focusable="true" android:background="?android:attr/selectableItemBackground"><TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="abh browser" android:textSize="17sp"/><TextView android:id="@+id/v3" android:tag="sec" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="Version 4.1 (tap for page info)" android:textSize="13sp"/></LinearLayout>
               </LinearLayout></ScrollView>
             </LinearLayout>
             <LinearLayout android:id="@+id/tabsPage" android:tag="bg" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:clickable="true" android:visibility="gone">
@@ -345,6 +345,7 @@ jobs:
           const val MOBILE_UA = "Mozilla/5.0 (Linux; Android 13; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36"
           const val DESK_JS = """(function(){if(navigator.userAgent.indexOf('X11; Linux x86_64')<0)return;function fix(){var h=document.head||document.documentElement;if(!h)return;var ms=document.querySelectorAll('meta[name=viewport]');if(ms.length===1&&ms[0].__abh&&ms[0].getAttribute('content')==='width=1024')return;for(var i=0;i<ms.length;i++){ms[i].parentNode.removeChild(ms[i]);}var m=document.createElement('meta');m.setAttribute('name','viewport');m.setAttribute('content','width=1024');m.__abh=1;h.appendChild(m);try{ABH.onViewportFixed();}catch(e){}}fix();new MutationObserver(fix).observe(document,{childList:true,subtree:true,attributes:true,attributeFilter:['content','name']});})();"""
           const val CLAMP_JS = """(function(){if(window.__abhClamp)return;window.__abhClamp=1;function c(){var e=document.scrollingElement||document.documentElement;var mx=Math.max(0,e.scrollWidth-window.innerWidth),my=Math.max(0,e.scrollHeight-window.innerHeight);var x=window.scrollX,y=window.scrollY;if(x>mx+1||y>my+1)window.scrollTo(Math.min(x,mx),Math.min(y,my));}window.addEventListener('scroll',c,{passive:true,capture:true});document.addEventListener('scroll',c,{passive:true,capture:true});})();"""
+          const val TITLE_JS = """(function(){if(window.__abhTitleHooked)return;window.__abhTitleHooked=1;document.addEventListener('touchstart',function(e){var t=e.target,h=false;try{h=!!(t&&t.closest&&t.closest('h1,h2,[class*="title" i],[id="title"]'));}catch(x){}try{ABH.setTitleHit(h);}catch(x){}},true);})();"""
           const val REQ_PERM = 76; const val REQ_FILE = 77; const val REQ_TREE = 78; const val REQ_GH_TREE = 79; const val REQ_ALL_FILES = 80; const val REQ_WEB_TREE = 81
           class HttpCodeException(val code: Int) : Exception("Server returned HTTP $code")
           class UploadEntry(val relPath: String, val size: Long, val file: File?, val uri: Uri?)
@@ -388,6 +389,7 @@ jobs:
            override fun onDestroy() { try { wl?.release() } catch (e: Exception) { }; wl = null; super.onDestroy() }
           }
           
+          class WNode(val name: String, val url: String, val isDir: Boolean, val parent: WNode?) { var checked = false; var opened = false; var kids: List<WNode> = emptyList() }
           class DeskWebView(c: android.content.Context) : WebView(c) {
            @Volatile var fullVisible = false
            override fun getGlobalVisibleRect(r: android.graphics.Rect?, globalOffset: android.graphics.Point?): Boolean {
@@ -401,7 +403,7 @@ jobs:
            private var cur = 0; private var dlTab = 0; @Volatile private var qPid = ""; private var ready = false
            private var desktop = false; private var theme = 0; private var orient = 0; private var cookiesOn = false
            private var col = DARK; private var barsHidden = false; private var lastBarToggle = 0L
-           @Volatile private var pendingClickName = ""; @Volatile private var pendingClickTime = 0L
+           @Volatile private var pendingClickName = ""; @Volatile private var pendingClickTime = 0L; @Volatile private var titleHit = false; @Volatile private var titleHitTime = 0L
            private val lastUiUpdate = AtomicLong(0L); private val savePending = AtomicBoolean(false)
            private val saveLock = Any(); private val wvDlLock = Any(); private val wvOnlyHosts = Collections.synchronizedSet(HashSet<String>())
            private var activeBatchCancel: AtomicBoolean? = null
@@ -522,10 +524,12 @@ jobs:
             @JavascriptInterface fun onAudioLink(url: String, title: String) { if (url.isBlank()) return; runOnUiThread { val t = tabs.find { it.profile == profile }; startDirectNamed(url, title, t?.web?.url ?: url, profile, "", true, t?.web?.settings?.userAgentString ?: currentWebUa()) } }
             @JavascriptInterface fun setPendingName(title: String) { val clean = sanitizeName(title); if (!isJunkTitle(clean)) { pendingClickName = clean; pendingClickTime = System.currentTimeMillis() } }
             @JavascriptInterface fun onPickGithubWebFolder() { runOnUiThread { startFolderPick(0) } }
+            @JavascriptInterface fun setTitleHit(b: Boolean) { titleHit = b; titleHitTime = System.currentTimeMillis() }
             @JavascriptInterface fun onViewportFixed() { runOnUiThread { nudgeViewport() } }
            }
 
            private fun injectSiteHelper(w: WebView?) {
+            if (w != null && (w.url ?: "").contains("youtube.com")) w.evaluateJavascript(TITLE_JS, null)
             if (w == null) return
             val js = """
             (function(){
@@ -609,6 +613,7 @@ jobs:
              val exs = ex ?: ""; val plId = if (exs.startsWith("http") && isYt(exs)) ytListId(exs) else ""
              if (plId.isNotEmpty()) { if (ytId(exs).isEmpty()) longPressPlaylist(exs) else askVideoOrPlaylist(exs); true }
              else if (vid.isNotEmpty()) { longPressVideo("https://www.youtube.com/watch?v=" + vid); true }
+            else if (exs.isEmpty() && titleHit && System.currentTimeMillis() - titleHitTime < 4000 && isYt(w.url ?: "") && ytId(w.url ?: "").isNotEmpty()) { longPressVideo(w.url ?: "", w.title ?: "Video"); true }
              else {
               val infoJs = "(function(){var as=document.querySelectorAll('a[href]');var ls=[];for(var i=0;i<as.length;i++){var h=as[i].href;if(h&&h.indexOf('http')===0)ls.push(h.split('#')[0]);}return JSON.stringify({t:window.__abhLastText||'',u:window.__abhLastUrl||'',links:ls});})();"
               val pageUrl = w.url ?: ""; val webUa = w.settings.userAgentString ?: MOBILE_UA; val hitUrl = if (ex != null && (ex.startsWith("http://") || ex.startsWith("https://"))) ex else ""
@@ -696,30 +701,7 @@ jobs:
               runOnUiThread {
                if (cancelled.get() || !wait.isShowing) return@runOnUiThread; wait.dismiss()
                if (res.audios.isEmpty() && res.folders.isEmpty()) toast("No MP3 files or subfolders found in $cleanName")
-               else if (res.folders.isNotEmpty()) {
-                val hasAudios = res.audios.isNotEmpty(); val singleLetters = res.folders.filter { it.name.length == 1 && it.name[0] in 'A'..'Z' }.map { it.name[0] }.toSet()
-                val missingLetters = ('A'..'Z').filter { it !in singleLetters }; val isAzIndex = singleLetters.size >= 15 && missingLetters.size == 1
-                val activeLetter = if (isAzIndex) missingLetters[0].toString() else ""; val azItems = mutableListOf<Pair<String, FoundLink?>>(); val activeSubfolders = mutableListOf<FoundLink>()
-                if (isAzIndex) {
-                 val letterLinks = HashMap<Char, FoundLink>(); var otherLink: FoundLink? = null
-                 for (f in res.folders) { if (f.name.length == 1 && f.name[0] in 'A'..'Z') { if (f.name[0] !in letterLinks) letterLinks[f.name[0]] = f } else if (f.name.equals("Other", ignoreCase = true)) { if (otherLink == null) otherLink = f } else activeSubfolders.add(f) }
-                 for (ch in 'A'..'Z') { if (ch == missingLetters[0]) { if (activeSubfolders.isNotEmpty()) azItems.add(activeLetter to null) } else { val lf = letterLinks[ch]; if (lf != null) azItems.add(lf.name to lf) } }
-                 if (otherLink != null) azItems.add(otherLink.name to otherLink)
-                }
-                val choiceLabels = mutableListOf<String>(); if (hasAudios) choiceLabels.add("Songs in this folder (${res.audios.size})")
-                if (isAzIndex) for ((lab, _) in azItems) choiceLabels.add(lab) else for (f in res.folders) choiceLabels.add(f.name)
-                val checked = BooleanArray(choiceLabels.size) { false }
-                val alert = dlg().setTitle(cleanName).setMultiChoiceItems(choiceLabels.toTypedArray(), checked) { d, which, isChecked -> checked[which] = isChecked; (d as? AlertDialog)?.getButton(AlertDialog.BUTTON_POSITIVE)?.isEnabled = checked.any { it } }
-                 .setPositiveButton("Download") { _, _ ->
-                  val includeAudios = hasAudios && checked[0]; val offset = if (hasAudios) 1 else 0
-                  val pickedFolders = mutableListOf<FoundLink>(); val preloadedSubs = mutableListOf<FoundLink>(); val skippedUrls = HashSet<String>()
-                  if (isAzIndex) { for (i in azItems.indices) { val (_, linkObj) = azItems[i]; val isPicked = checked[i + offset]; if (linkObj == null) { if (isPicked) preloadedSubs.addAll(activeSubfolders) else for (sf in activeSubfolders) skippedUrls.add(normUrl(sf.url)) } else { if (isPicked) pickedFolders.add(linkObj) else skippedUrls.add(normUrl(linkObj.url)) } } }
-                  else { for (i in res.folders.indices) { if (checked[i + offset]) pickedFolders.add(res.folders[i]) else skippedUrls.add(normUrl(res.folders[i].url)) } }
-                  if (includeAudios || pickedFolders.isNotEmpty() || preloadedSubs.isNotEmpty()) startFolderBatch(cleanName, finalUrl, if (includeAudios) res.audios else emptyList(), pickedFolders, activeLetter, preloadedSubs, skippedUrls, ignore, webUa, profile)
-                 }.setNeutralButton("Select all", null).setNegativeButton("Cancel", null).show()
-                val posBtn = alert.getButton(AlertDialog.BUTTON_POSITIVE); posBtn.isEnabled = false; val neuBtn = alert.getButton(AlertDialog.BUTTON_NEUTRAL)
-                neuBtn.setOnClickListener { val next = !checked.all { it }; val lv = alert.listView; for (i in checked.indices) { checked[i] = next; lv.setItemChecked(i, next) }; posBtn.isEnabled = checked.any { it }; neuBtn.text = if (next) "Clear all" else "Select all" }
-               } else dlg().setTitle(cleanName).setMessage("$cleanName (${res.audios.size} songs) - Download all?").setPositiveButton("Download all") { _, _ -> enqueueAudioList(res.audios, cleanName, finalUrl, webUa, profile, true) }.setNegativeButton("Cancel", null).show()
+               else showWebBrowser(cleanName, finalUrl, res, ignore, webUa, profile)
               }
              } catch (e: Exception) { runOnUiThread { if (wait.isShowing) wait.dismiss(); if (!cancelled.get()) toast("Could not scan folder: ${e.message}") } }
             }.start()
@@ -834,6 +816,114 @@ jobs:
             return ScanResult(audios, folders)
            }
 
+           private fun showWebBrowser(rootName: String, rootUrl: String, res: ScanResult, ignore: Set<String>, ua: String?, profile: String) { WebBrowserDlg(rootName, rootUrl, res, ignore, ua, profile).show() }
+           inner class WebBrowserDlg(private val rootName: String, rootUrl: String, res: ScanResult, private val ignore: Set<String>, private val ua: String?, private val profile: String) {
+            private val root = WNode(rootName, rootUrl, true, null); private var curN: WNode = root
+            private val rows = mutableListOf<WNode?>(); private var alert: AlertDialog? = null
+            private val pathTv = TextView(this@MainActivity); private val lv = ListView(this@MainActivity)
+            init { fill(root, res) }
+            private val adapter = object : BaseAdapter() {
+             override fun getCount() = rows.size; override fun getItem(p: Int): Any? = rows[p]; override fun getItemId(p: Int) = p.toLong()
+             override fun getView(p: Int, cv: View?, parent: ViewGroup?): View {
+              val item = rows[p]
+              val row = (cv as? LinearLayout) ?: LinearLayout(this@MainActivity).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(dp(8), dp(2), dp(12), dp(2)); addView(CheckBox(this@MainActivity).apply { isFocusable = false }); addView(TextView(this@MainActivity).apply { textSize = 14f; setPadding(dp(4), dp(10), dp(4), dp(10)); layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f) }) }
+              val cb = row.getChildAt(0) as CheckBox; val tv = row.getChildAt(1) as TextView; tv.setTextColor(col.text)
+              if (item == null) { cb.visibility = View.GONE; tv.text = "..  (Back)"; row.setOnClickListener { goUp() } }
+              else {
+               cb.visibility = View.VISIBLE; cb.setOnCheckedChangeListener(null); cb.isChecked = item.checked
+               cb.setOnCheckedChangeListener { _, chk -> toggle(item, chk) }
+               tv.text = (if (item.isDir) "\uD83D\uDCC1  " else "\uD83C\uDFB5  ") + item.name + (if (item.isDir && partial(item)) "  (some selected)" else "")
+               row.setOnClickListener { if (item.isDir) openNode(item) else toggle(item, !item.checked) }
+              }
+              return row
+             }
+            }
+            private fun fill(n: WNode, r: ScanResult) {
+             val ks = ArrayList<WNode>()
+             for (f in r.folders) { val k = WNode(f.name, f.url, true, n); k.checked = n.checked; ks.add(k) }
+             for (a in r.audios) { val k = WNode(a.name, a.url, false, n); k.checked = n.checked; ks.add(k) }
+             n.kids = ks; n.opened = true
+            }
+            private fun setSub(n: WNode, v: Boolean) { n.checked = v; for (k in n.kids) setSub(k, v) }
+            private fun upd(n: WNode?) { var p = n; while (p != null) { if (p.opened && p.kids.isNotEmpty()) p.checked = p.kids.all { it.checked }; p = p.parent } }
+            private fun partial(n: WNode): Boolean = n.opened && !n.checked && n.kids.any { it.checked || partial(it) }
+            private fun anySel(n: WNode): Boolean = n.checked || n.kids.any { anySel(it) }
+            private fun toggle(n: WNode, v: Boolean) { setSub(n, v); upd(n.parent); refresh() }
+            private fun goUp() { curN = curN.parent ?: curN; refresh() }
+            private fun pathOf(n: WNode): String { val parts = ArrayList<String>(); var p: WNode? = n; while (p != null) { parts.add(0, p.name); p = p.parent }; return parts.joinToString(" / ") }
+            private fun refresh() {
+             rows.clear(); if (curN.parent != null) rows.add(null); rows.addAll(curN.kids)
+             pathTv.text = pathOf(curN); adapter.notifyDataSetChanged()
+             val al = alert; if (al != null) { al.getButton(AlertDialog.BUTTON_POSITIVE)?.isEnabled = anySel(root); al.getButton(AlertDialog.BUTTON_NEUTRAL)?.text = if (curN.kids.isNotEmpty() && curN.kids.all { it.checked }) "Clear all" else "Select all" }
+            }
+            private fun openNode(n: WNode) {
+             if (n.opened) { curN = n; refresh(); return }
+             val cancelled = AtomicBoolean(false)
+             val wait = dlg().setTitle(n.name).setMessage("Opening folder...").setCancelable(true).setOnCancelListener { cancelled.set(true) }.show()
+             val parentUrl = n.parent?.url ?: n.url
+             Thread {
+              try {
+               val (fu, doc) = fetchHtml(n.url, ua, profile, parentUrl, cancelled)
+               if (cancelled.get()) return@Thread
+               val ig = HashSet<String>(ignore); var p: WNode? = n; while (p != null) { ig.add(normUrl(p.url)); p = p.parent }; ig.add(normUrl(fu))
+               val r = analyzePage(doc, fu, ig)
+               runOnUiThread { if (cancelled.get()) return@runOnUiThread; if (wait.isShowing) wait.dismiss(); fill(n, r); curN = n; refresh(); if (r.audios.isEmpty() && r.folders.isEmpty()) toast("This folder is empty") }
+              } catch (e: Exception) { runOnUiThread { if (wait.isShowing) wait.dismiss(); if (!cancelled.get()) toast("Could not open folder: " + (e.message ?: "")) } }
+             }.start()
+            }
+            private fun collect(n: WNode, path: String, auds: MutableList<Triple<List<FoundLink>, String, String>>, dirs: MutableList<Triple<FoundLink, String, String>>, opened: MutableSet<String>) {
+             opened.add(normUrl(n.url))
+             val a = n.kids.filter { !it.isDir && it.checked }.map { FoundLink(it.url, it.name) }
+             if (a.isNotEmpty()) auds.add(Triple(a, path, n.url))
+             for (k in n.kids) if (k.isDir) { val kp = sanitizeFolder(path + "/" + sanitizeName(k.name)); if (k.opened) collect(k, kp, auds, dirs, opened) else if (k.checked) dirs.add(Triple(FoundLink(k.url, k.name), kp, n.url)) }
+            }
+            private fun startDownload() {
+             val auds = ArrayList<Triple<List<FoundLink>, String, String>>(); val dirs = ArrayList<Triple<FoundLink, String, String>>(); val opened = HashSet<String>()
+             collect(root, sanitizeFolder(rootName), auds, dirs, opened)
+             if (auds.isEmpty() && dirs.isEmpty()) { toast("Tick at least one item"); return }
+             alert?.dismiss()
+             val ig = HashSet<String>(ignore); ig.addAll(opened)
+             startTreeBatch(rootName, root.url, auds, dirs, ig, ua, profile)
+            }
+            fun show() {
+             pathTv.textSize = 12f; pathTv.setTextColor(col.sec); pathTv.setPadding(dp(16), dp(8), dp(16), dp(2))
+             val hint = TextView(this@MainActivity).apply { text = "Tap a folder to open it. Tick a folder to download everything inside."; textSize = 11f; setTextColor(col.sec); setPadding(dp(16), 0, dp(16), dp(6)) }
+             lv.adapter = adapter
+             val wrap = LinearLayout(this@MainActivity).apply { orientation = LinearLayout.VERTICAL; addView(pathTv); addView(hint); addView(lv, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(340))) }
+             val a = dlg().setTitle(rootName).setView(wrap).setPositiveButton("Download", null).setNeutralButton("Select all", null).setNegativeButton("Cancel", null).show()
+             alert = a
+             a.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener { startDownload() }
+             a.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener { val v = !(curN.kids.isNotEmpty() && curN.kids.all { it.checked }); for (k in curN.kids) setSub(k, v); upd(curN); refresh() }
+             refresh()
+            }
+           }
+           private fun startTreeBatch(rootName: String, rootUrl: String, auds: List<Triple<List<FoundLink>, String, String>>, dirs: List<Triple<FoundLink, String, String>>, templateLinks: Set<String>, ua: String?, profile: String) {
+            val cleanRoot = sanitizeFolder(rootName)
+            toast(if (dirs.isNotEmpty()) "Scanning " + dirs.size + " folder(s) & starting downloads..." else "Starting downloads...")
+            dlTab = 0; flyToDownload(); if (auds.isNotEmpty()) enqueueAudioGroups(auds, ua, profile, true)
+            if (dirs.isEmpty()) return
+            activeBatchCancel?.set(true); val batchCancelled = AtomicBoolean(false); activeBatchCancel = batchCancelled; scanCount.incrementAndGet(); tickService()
+            Thread {
+             try {
+              var queuedSongs = 0; var scannedCount = 0; val visited = HashSet<String>(templateLinks); visited.add(normUrl(rootUrl))
+              val seenSongKeys = HashSet<String>(); val rootSlash = cleanRoot.count { it == '/' }; val queue = ArrayDeque<Triple<FoundLink, String, String>>()
+              for (dd in dirs) queue.addLast(dd)
+              while (!batchCancelled.get() && queue.isNotEmpty() && scannedCount < 2000 && queuedSongs < 10000) {
+               val (folderLink, folderPath, refUrl) = queue.removeFirst(); val nf = normUrl(folderLink.url); if (!visited.add(nf)) continue; scannedCount++
+               try {
+                val (subFinal, subDoc) = fetchHtml(folderLink.url, ua, profile, refUrl, batchCancelled); if (batchCancelled.get()) break; visited.add(normUrl(subFinal))
+                val subRes = analyzePage(subDoc, subFinal, visited)
+                if (subRes.audios.isNotEmpty()) { val uniqueAudios = subRes.audios.filter { seenSongKeys.add(folderPath + "|" + normUrl(it.url)) }; if (uniqueAudios.isNotEmpty()) { queuedSongs += uniqueAudios.size; runOnUiThread { if (!batchCancelled.get()) enqueueAudioList(uniqueAudios, folderPath, subFinal, ua, profile, false) } } }
+                val isLetterTab = folderLink.name.length == 1 || folderLink.name.equals("Other", ignoreCase = true); val hasAzBar = subRes.folders.count { it.name.length == 1 && it.name[0] in 'A'..'Z' } >= 10
+                if (subRes.folders.isNotEmpty() && folderPath.count { it == '/' } - rootSlash < 8) {
+                 for (sub2 in subRes.folders) { if ((isLetterTab || hasAzBar) && (sub2.name.length == 1 || sub2.name.equals("Other", ignoreCase = true))) continue; if (normUrl(sub2.url) !in visited) queue.addLast(Triple(sub2, sanitizeFolder(folderPath + "/" + sub2.name), subFinal)) }
+                }
+               } catch (e: Exception) { }
+              }
+              if (!batchCancelled.get()) runOnUiThread { toast("Queued " + queuedSongs + " songs in " + cleanRoot) }
+             } finally { scanCount.decrementAndGet() }
+            }.start()
+           }
            private fun startFolderBatch(rootFolder: String, rootUrl: String, rootAudios: List<FoundLink>, selectedFolders: List<FoundLink>, preloadedPrefix: String, preloadedSubs: List<FoundLink>, skippedUrls: Set<String>, templateLinks: Set<String>, ua: String?, profile: String) {
             val cleanRoot = sanitizeFolder(rootFolder); val totalPicked = selectedFolders.size + (if (preloadedSubs.isNotEmpty()) 1 else 0)
             toast(if (totalPicked > 0) "Scanning $totalPicked folder(s) & starting downloads..." else "Starting ${rootAudios.size} song download(s)...")
@@ -860,20 +950,25 @@ jobs:
             }.start()
            }
 
-           private fun enqueueAudioList(audios: List<FoundLink>, folderPath: String, pageUrl: String, ua: String?, profile: String, animate: Boolean) {
-            if (audios.isEmpty()) return; val cleanFolder = sanitizeFolder(folderPath); val usedNames = HashSet<String>()
-            
+           private fun enqueueAudioGroups(groups: List<Triple<List<FoundLink>, String, String>>, ua: String?, profile: String, animate: Boolean) {
             val toRun = mutableListOf<DlItem>()
-            for (a in audios) {
-             val ext = urlExt(a.url).let { if (it in AUDIO_EXTS) ".$it" else ".mp3" }; var cleanTitle = sanitizeName(a.name).ifEmpty { "Track" }
-             if (!usedNames.add(cleanTitle.lowercase(Locale.US))) { val fromUrl = guessNameFromUrl(a.url); if (!isJunkTitle(fromUrl) && usedNames.add(fromUrl.lowercase(Locale.US))) cleanTitle = fromUrl else { var n = 2; while (!usedNames.add("$cleanTitle ($n)".lowercase(Locale.US))) n++; cleanTitle = "$cleanTitle ($n)" } }
-             val d = DlItem(cleanTitle, 0, 0, null, null, ""); d.kind = 1; d.link = a.url; d.page = pageUrl; d.profile = profile; d.ua = ua; d.name = cleanTitle + ext; d.folder = cleanFolder; d.customName = true; d.expectAudio = true; toRun.add(d)
+            for ((audios, folderPath, pageUrl) in groups) {
+             if (audios.isEmpty()) continue; val cleanFolder = sanitizeFolder(folderPath); val usedNames = HashSet<String>()
+             for (a in audios) {
+              val ext = urlExt(a.url).let { if (it in AUDIO_EXTS) ".$it" else ".mp3" }; var cleanTitle = sanitizeName(a.name).ifEmpty { "Track" }
+              if (!usedNames.add(cleanTitle.lowercase(Locale.US))) { val fromUrl = guessNameFromUrl(a.url); if (!isJunkTitle(fromUrl) && usedNames.add(fromUrl.lowercase(Locale.US))) cleanTitle = fromUrl else { var n = 2; while (!usedNames.add("$cleanTitle ($n)".lowercase(Locale.US))) n++; cleanTitle = "$cleanTitle ($n)" } }
+              val d = DlItem(cleanTitle, 0, 0, null, null, ""); d.kind = 1; d.link = a.url; d.page = pageUrl; d.profile = profile; d.ua = ua; d.name = cleanTitle + ext; d.folder = cleanFolder; d.customName = true; d.expectAudio = true; toRun.add(d)
+             }
             }
+            if (toRun.isEmpty()) return
             val startAll: (List<DlItem>) -> Unit = { ok -> if (ok.isNotEmpty()) { items.addAll(0, ok); dlTab = 0; if (animate) { flyToDownload(); toast("Added " + ok.size + " songs to Downloads") }; scheduleSaveItems(); if (dlPage.visibility == View.VISIBLE) refreshDl(); tickService(); for (d in ok) { d.stop = 0; d.state = 0; d.gen++; val g = d.gen; directExec.execute { runDirect(d, g) } } } }
             if (animate) askDupThen(toRun, startAll) else startAll(toRun)
            }
-
-           // ---------- Built-in File Manager + GitHub Web & API upload ----------
+           private fun enqueueAudioList(audios: List<FoundLink>, folderPath: String, pageUrl: String, ua: String?, profile: String, animate: Boolean) {
+            if (audios.isEmpty()) return; enqueueAudioGroups(listOf(Triple(audios, folderPath, pageUrl)), ua, profile, animate)
+           }
+           
+                      // ---------- Built-in File Manager + GitHub Web & API upload ----------
 
            private fun hasStorageAccess(): Boolean = if (Build.VERSION.SDK_INT >= 30) Environment.isExternalStorageManager() else checkSelfPermission(android.Manifest.permission.READ_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED
            private fun launchSystemFolderPicker() { try { startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT_TREE), if (folderPickMode == 0) REQ_WEB_TREE else REQ_GH_TREE) } catch (e: Exception) { toast("Could not open folder picker") } }
@@ -1140,7 +1235,7 @@ jobs:
            private fun deleteProfileLater(name: String) { if (name.isEmpty() || !multiProfile) return; mainHandler.postDelayed({ try { ProfileStore.getInstance().deleteProfile(name) } catch (e: Exception) { } }, 2000) }
            private fun showPage(p: View) { setBarsHidden(false); p.visibility = View.VISIBLE; if (p === setPage) updateSettingsUi(); if (p === dlPage) refreshDl(); updateFab() }
            private fun hidePages() { dlPage.visibility = View.GONE; setPage.visibility = View.GONE; tabsPage.visibility = View.GONE; updateFab() }
-           private fun updateFab() { fab.visibility = if (!tabs[cur].home && dlPage.visibility != View.VISIBLE && setPage.visibility != View.VISIBLE && tabsPage.visibility != View.VISIBLE) View.VISIBLE else View.GONE }
+           private fun updateFab() { fab.visibility = if (prefs.getBoolean("fabOn", true) && !tabs[cur].home && dlPage.visibility != View.VISIBLE && setPage.visibility != View.VISIBLE && tabsPage.visibility != View.VISIBLE) View.VISIBLE else View.GONE }
            override fun onBackPressed() { if (customView != null) { hideCustom(); return }; if (dlPage.visibility == View.VISIBLE || setPage.visibility == View.VISIBLE || tabsPage.visibility == View.VISIBLE) { hidePages(); return }; val t = tabs[cur]; if (!t.home && t.web.canGoBack()) t.web.goBack() else if (!t.home) { t.home = true; refresh() } else super.onBackPressed() }
 
            override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
@@ -1172,7 +1267,7 @@ jobs:
            private fun showMenu(anchor: View) {
             val pm = PopupMenu(ContextThemeWrapper(this, if (dark) android.R.style.Theme_Material else android.R.style.Theme_Material_Light), anchor)
             pm.menu.add(0, 1, 0, if (desktop) "Desktop mode: ON" else "Desktop mode: OFF"); pm.menu.add(0, 6, 1, if (orient == 1) "Landscape mode: ON" else "Landscape mode: OFF")
-            pm.menu.add(0, 2, 2, "Downloads"); pm.menu.add(0, 7, 3, "Upload folder to GitHub"); pm.menu.add(0, 3, 4, "Bookmarks"); pm.menu.add(0, 4, 5, "Share link"); pm.menu.add(0, 5, 6, "Settings")
+            pm.menu.add(0, 2, 2, "Downloads"); pm.menu.add(0, 7, 3, "Upload folder to GitHub"); pm.menu.add(0, 3, 4, "Bookmarks"); pm.menu.add(0, 4, 5, "Share link"); pm.menu.add(0, 5, 6, "Settings"); pm.menu.add(0, 8, 7, if (prefs.getBoolean("fabOn", true)) "Download button: ON" else "Download button: OFF")
             pm.setOnMenuItemClickListener {
              when (it.itemId) {
               1 -> toggleDesktop()
@@ -1182,6 +1277,7 @@ jobs:
               3 -> { val list = prefs.getStringSet("bmk", emptySet())!!.toTypedArray(); dlg().setTitle("Bookmarks").setItems(list) { _, i -> open(list[i]) }.setNeutralButton("Clear all") { _, _ -> prefs.edit().remove("bmk").apply() }.show() }
               4 -> { val t = tabs[cur]; val u = if (t.home) null else t.web.url; if (u != null) { val i = Intent(Intent.ACTION_SEND); i.type = "text/plain"; i.putExtra(Intent.EXTRA_TEXT, u); startActivity(Intent.createChooser(i, "Share")) } }
               5 -> showPage(setPage)
+              8 -> { val on = !prefs.getBoolean("fabOn", true); prefs.edit().putBoolean("fabOn", on).apply(); updateFab(); toast(if (on) "Download button shown" else "Download button hidden") }
              }
              true
             }
